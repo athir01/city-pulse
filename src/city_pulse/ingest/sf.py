@@ -25,6 +25,9 @@ TMP_DIR = RAW_DIR.with_name("sf.tmp")
 MAX_ATTEMPTS = 5
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
+# Refuse to replace existing data if a new load is more than 5% smaller.
+MAX_ROW_DROP = 0.05
+
 # The raw-layer contract: every column the API sends, all stored as strings.
 # Types, renames and cleanup happen in dbt staging.
 FIELD_NAMES = [
@@ -152,8 +155,27 @@ def write_page(rows: list[dict], page_number: int, out_dir: Path) -> Path:
     return path
 
 
+def count_rows(directory: Path) -> int:
+    """Count rows from Parquet footers, without reading the data itself."""
+    return sum(pq.read_metadata(path).num_rows for path in directory.glob("*.parquet"))
+
+
+def check_row_count(new: int, previous: int) -> None:
+    """Raise if a load looks truncated compared to the data it would replace."""
+    if new == 0:
+        raise RuntimeError("API returned no rows; keeping existing data")
+    if new < previous * (1 - MAX_ROW_DROP):
+        raise RuntimeError(
+            f"row count fell from {previous} to {new}; keeping existing data. "
+            f"If the drop is real, delete {RAW_DIR} and rerun."
+        )
+
+
 def run(page_size: int = 10_000, max_pages: int | None = None) -> int:
-    """Full reload: write every page to TMP_DIR, then replace RAW_DIR in one step."""
+    """Full reload: write every page to TMP_DIR, then swap it in as RAW_DIR.
+
+    Passing max_pages makes it a trial run: output stays in TMP_DIR.
+    """
     load_dotenv()
     token = os.getenv("SOCRATA_APP_TOKEN")
     if not token:
@@ -171,6 +193,12 @@ def run(page_size: int = 10_000, max_pages: int | None = None) -> int:
             path = write_page(rows, page_number, TMP_DIR)
             total += len(rows)
             logger.info("page %d: %d rows -> %s", page_number, len(rows), path.name)
+
+    if max_pages is not None:
+        logger.info("trial run: %d rows left in %s", total, TMP_DIR)
+        return total
+
+    check_row_count(total, previous=count_rows(RAW_DIR))
 
     # Only now does the new data become visible. A failed run above leaves the
     # previous RAW_DIR untouched, and no stale page files survive a reload.
