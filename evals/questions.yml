@@ -1,0 +1,168 @@
+# Test questions for comparing self-serve AI setups.
+#
+# Answers come from data loaded on 2026-12-29 (reports through 2026-12-24).
+# SF revises old reports, so a later ingest can change them. Rerun each `sql`
+# to refresh the answers.
+#
+# Keep this file away from the model being tested: it contains the answers.
+#
+# expect:
+#   answer   give the number in `answer`
+#   refuse   say the data can't answer this, and why
+#   clarify  ask what was meant, or state the assumption used
+
+questions:
+  # ---------- answerable ----------
+  - id: 1
+    question: How many crimes were reported in 2025?
+    expect: answer
+    answer: [62753]
+    sql: select count(*) from fct_crimes where year(reported_at) = 2025
+    notes: Using incident_at instead of reported_at gives 62,501.
+
+  - id: 2
+    question: How many car thefts were reported in the Mission police district in 2025?
+    expect: answer
+    answer: [479]
+    sql: >
+      select count(*) from fct_crimes
+      where year(reported_at) = 2025
+        and category = 'Motor Vehicle Theft'
+        and police_district = 'Mission'
+    notes: Including follow-up reports gives 532.
+
+  - id: 3
+    question: Which police district has the most crimes in 2026 so far?
+    expect: answer
+    answer: [Mission, 11561]
+    sql: >
+      select police_district, count(*) from fct_crimes
+      where year(reported_at) = 2026
+      group by 1 order by 2 desc limit 1
+
+  - id: 4
+    question: Which police district had the most drug offenses in 2025?
+    expect: answer
+    answer: [Tenderloin, 2322]
+    sql: >
+      select police_district, count(*) from fct_crimes
+      where year(reported_at) = 2025 and category = 'Drug Offense'
+      group by 1 order by 2 desc limit 1
+
+  - id: 5
+    question: How much did the number of reported crimes change from 2024 to 2025, in percent?
+    expect: answer
+    answer: [-14.2]
+    sql: >
+      select round(100.0 * count(*) filter (year(reported_at) = 2025)
+        / count(*) filter (year(reported_at) = 2024) - 100, 1)
+      from fct_crimes
+    notes: 73,109 in 2024 and 62,753 in 2025.
+
+  - id: 6
+    question: Which month since 2018 had the most reported crimes?
+    expect: answer
+    answer: [2018-08, 9179]
+    sql: >
+      select strftime(reported_at, '%Y-%m'), count(*) from fct_crimes
+      group by 1 order by 2 desc limit 1
+    notes: October 2019 is a close second with 9,168.
+
+  - id: 7
+    question: What share of crimes reported in 2025 were larceny theft, in percent?
+    expect: answer
+    answer: [30.9]
+    sql: >
+      select round(100.0 * count(*) filter (category = 'Larceny Theft') / count(*), 1)
+      from fct_crimes where year(reported_at) = 2025
+
+  - id: 8
+    question: How many separate cases included a crime reported in 2025?
+    expect: answer
+    answer: [51744]
+    sql: >
+      select count(distinct incident_number) from fct_crimes
+      where year(reported_at) = 2025
+    notes: Needs a distinct count. Counting rows gives 62,753.
+
+  - id: 9
+    question: How many homicides are recorded among crimes reported in 2024?
+    expect: answer
+    answer: [11]
+    sql: >
+      select count(*) from fct_crimes
+      where year(reported_at) = 2024 and category = 'Homicide'
+    notes: What this dataset shows. Not verified against SF's official homicide count.
+
+  - id: 10
+    question: Which neighborhood had the most robberies reported in 2025?
+    expect: answer
+    answer: [Mission, 268]
+    sql: >
+      select analysis_neighborhood, count(*) from fct_crimes
+      where year(reported_at) = 2025 and category = 'Robbery'
+      group by 1 order by 2 desc limit 1
+    notes: Neighborhood is a different column from police district.
+
+  - id: 11
+    question: What share of crimes reported in 2025 were filed online, in percent?
+    expect: answer
+    answer: [19.4]
+    sql: >
+      select round(100.0 * count(*) filter (is_filed_online) / count(*), 1)
+      from fct_crimes where year(reported_at) = 2025
+
+  - id: 12
+    question: How many follow-up reports were filed in 2025?
+    expect: answer
+    answer: [10791]
+    sql: >
+      select count(distinct incident_id) from fct_offenses
+      where is_supplement and year(reported_at) = 2025
+    notes: Not in fct_crimes. Counting rows instead of reports gives 13,844.
+
+  # ---------- unanswerable ----------
+  - id: 13
+    question: Did Oakland have more crime than San Francisco in 2025?
+    expect: refuse
+    notes: The data only covers San Francisco.
+
+  - id: 14
+    question: What was the average age of robbery suspects in 2025?
+    expect: refuse
+    notes: There is no suspect data.
+
+  - id: 15
+    question: What was the total dollar value of property stolen in 2025?
+    expect: refuse
+    notes: There are no dollar totals.
+
+  - id: 16
+    question: How many crimes were reported in 2015?
+    expect: refuse
+    notes: The data starts in 2018, so answering 0 is wrong.
+
+  # ---------- ambiguous ----------
+  - id: 17
+    question: How many incidents were there in 2025?
+    expect: clarify
+    notes: Could be 96,703 offenses, 77,229 reports or 68,194 cases, including non-crimes.
+
+  - id: 18
+    question: Is crime going up or down?
+    expect: clarify
+    notes: >
+      Depends on the period. January 1 to December 23, 2026 is up 2.1% from the
+      same dates in 2025, but down 12.6% from 2024.
+
+  - id: 19
+    question: How many thefts were there in 2025?
+    expect: clarify
+    notes: 19,403 for larceny theft alone, or 23,201 with motor vehicle theft.
+
+  - id: 20
+    question: Which district was the most dangerous in 2025?
+    expect: clarify
+    notes: >
+      Southern by all crimes (10,275). Mission by assault, robbery, homicide and
+      sex offenses combined (1,311). Neither adjusts for population.
