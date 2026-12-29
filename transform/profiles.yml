@@ -1,0 +1,6 @@
+city_pulse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/city_pulse.duckdb

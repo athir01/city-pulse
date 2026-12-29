@@ -1,0 +1,13 @@
+sources:
+  - name: sf
+    description: Raw SF police incident reports, written by src/city_pulse/ingest/sf.py
+    config:
+      meta:
+        external_location: "read_parquet('../data/raw/sf/*.parquet')"
+    tables:
+      - name: incidents
+        description: One row per offense code per report. Every column is a string.
+        config:
+          loaded_at_field: "cast(data_loaded_at as timestamp)"
+          freshness:
+            warn_after: {count: 4, period: day}

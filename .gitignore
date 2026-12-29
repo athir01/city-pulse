@@ -6,3 +6,6 @@ __pycache__/
 data/
 .DS_Store
 .vscode/
+target/
+logs/
+dbt_packages/

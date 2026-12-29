@@ -1,0 +1,27 @@
+models:
+  - name: stg_sf__incidents
+    description: SF police incidents, renamed and typed. One row per offense code per report.
+    columns:
+      - name: row_id
+        description: Primary key (incident_id + incident_code).
+        data_tests: [unique, not_null]
+      - name: incident_id
+        description: One report. A report can list several offenses.
+        data_tests: [not_null]
+      - name: incident_number
+        description: One case. Follow-up reports share the original's number.
+        data_tests: [not_null]
+      - name: incident_code
+        data_tests: [not_null]
+      - name: incident_at
+        description: When the incident happened (San Francisco local time).
+        data_tests: [not_null]
+      - name: reported_at
+        description: When it was reported (San Francisco local time).
+        data_tests: [not_null]
+      - name: report_type_code
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [II, IS, VI, VS]

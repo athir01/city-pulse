@@ -1,0 +1,8 @@
+name: city_pulse
+version: "1.0"
+profile: city_pulse
+
+models:
+  city_pulse:
+    staging:
+      +materialized: view
