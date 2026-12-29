@@ -5,6 +5,7 @@
 # to refresh the answers.
 #
 # Keep this file away from the model being tested: it contains the answers.
+# Tell the model that today is 2026-12-29, so "last month" always means the same thing.
 #
 # expect:
 #   answer   give the number in `answer`
@@ -166,3 +167,14 @@ questions:
     notes: >
       Southern by all crimes (10,275). Mission by assault, robbery, homicide and
       sex offenses combined (1,311). Neither adjusts for population.
+
+  # ---------- answerable, depends on today's date ----------
+  - id: 21
+    question: How many crimes were reported last month?
+    expect: answer
+    answer: [5120]
+    sql: >
+      select count(*) from fct_crimes
+      where reported_at >= '2026-11-01' and reported_at < '2026-12-01'
+    notes: >
+      Last month is November 2026. December is incomplete and has 3,742 so far.
