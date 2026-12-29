@@ -12,10 +12,6 @@ from fastapi.responses import FileResponse
 DB_PATH = Path(__file__).resolve().parents[3] / "data" / "city_pulse.duckdb"
 PAGE = Path(__file__).with_name("index.html")
 
-# Placeholder metric definition: new crimes, one per offense per report.
-# The semantic layer should own this later.
-CRIMES = "from fct_offenses where is_crime and not is_supplement"
-
 # The only SQL a caller can select, so no user text ever reaches the query.
 # Hour uses when the crime happened; everything else counts by report date.
 GROUPINGS = {
@@ -48,7 +44,7 @@ Year = Annotated[int | None, Query(description="Report year. Omit for all years.
 def meta(db: Db) -> dict:
     """The years available and how recent the data is."""
     years = db.execute(
-        f"select distinct year(reported_at) {CRIMES} order by 1 desc"
+        "select distinct year(reported_at) from fct_crimes order by 1 desc"
     ).fetchall()
     (through,) = db.execute(
         "select max(reported_at)::date from fct_offenses"
@@ -67,7 +63,8 @@ def crimes(
     rows = db.execute(
         f"""
         select {GROUPINGS[by]} as label, count(*) as crimes
-        {CRIMES} and ($year is null or year(reported_at) = $year)
+        from fct_crimes
+        where $year is null or year(reported_at) = $year
         group by 1
         order by {order}
         """,
@@ -80,10 +77,10 @@ def crimes(
 def latest_month(db: Db, year: Year = None) -> dict | None:
     """The last complete month (within `year`, if given) and the same month a year before."""
     row = db.execute(
-        f"""
+        """
         with monthly as (
             select date_trunc('month', reported_at)::date as month, count(*) as crimes
-            {CRIMES}
+            from fct_crimes
             group by 1
         ),
         latest as (

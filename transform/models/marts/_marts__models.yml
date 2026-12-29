@@ -15,3 +15,26 @@ models:
       - name: is_supplement
         description: True for follow-up reports on an existing case.
         data_tests: [not_null]
+
+  - name: fct_crimes
+    description: >
+      One row per crime: each criminal offense on an initial police report.
+      Count rows to get the number of crimes. One report can list several
+      offenses, so this is not a count of reports or cases. Excludes follow-up
+      reports and non-crime reports such as lost property and warrants.
+    columns:
+      - name: offense_key
+        description: Primary key, unique across cities.
+        data_tests: [unique, not_null]
+      - name: incident_number
+        description: One case. Count distinct values to get the number of cases.
+        data_tests: [not_null]
+      - name: category
+        description: Shared crime category, e.g. Larceny Theft or Motor Vehicle Theft.
+        data_tests: [not_null]
+      - name: incident_at
+        description: When the crime happened (local time). Use for time-of-day questions.
+        data_tests: [not_null]
+      - name: reported_at
+        description: When it was reported (local time). Use for counts over time.
+        data_tests: [not_null]
