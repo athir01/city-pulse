@@ -1,0 +1,17 @@
+models:
+  - name: fct_offenses
+    description: >
+      One row per offense code per report. To count new crimes, filter to
+      is_crime and not is_supplement.
+    columns:
+      - name: offense_key
+        description: Primary key, unique across cities.
+        data_tests: [unique, not_null]
+      - name: category
+        description: Shared category. Null means SF added a label missing from sf_category_map.
+        data_tests: [not_null]
+      - name: is_crime
+        data_tests: [not_null]
+      - name: is_supplement
+        description: True for follow-up reports on an existing case.
+        data_tests: [not_null]

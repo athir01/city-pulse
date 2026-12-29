@@ -1,0 +1,51 @@
+source_category,category,is_crime
+Larceny Theft,Larceny Theft,true
+Other Miscellaneous,Other Crime,true
+Malicious Mischief,Vandalism,true
+Vandalism,Vandalism,true
+Assault,Assault,true
+Burglary,Burglary,true
+Motor Vehicle Theft,Motor Vehicle Theft,true
+Motor Vehicle Theft?,Motor Vehicle Theft,true
+Recovered Vehicle,Recovered Vehicle,false
+Non-Criminal,Non-Criminal,false
+Drug Offense,Drug Offense,true
+Drug Violation,Drug Offense,true
+Warrant,Warrant,false
+Fraud,Fraud,true
+Forgery And Counterfeiting,Fraud,true
+Embezzlement,Fraud,true
+Lost Property,Lost Property,false
+Missing Person,Missing Person,false
+Robbery,Robbery,true
+Suspicious Occ,Suspicious Activity,false
+Suspicious,Suspicious Activity,false
+Disorderly Conduct,Disorderly Conduct,true
+Civil Sidewalks,Disorderly Conduct,true
+Liquor Laws,Disorderly Conduct,true
+Offences Against The Family And Children,Family Offense,true
+Miscellaneous Investigation,Administrative,false
+Case Closure,Administrative,false
+Courtesy Report,Administrative,false
+Fire Report,Administrative,false
+Vehicle Impounded,Administrative,false
+Vehicle Misplaced,Administrative,false
+Traffic Violation Arrest,Traffic Violation,true
+Traffic Collision,Traffic Collision,false
+Other Offenses,Other Crime,true
+Other,Death Report,false
+Suicide,Death Report,false
+Weapons Offense,Weapons Offense,true
+Weapons Offence,Weapons Offense,true
+Weapons Carrying Etc,Weapons Offense,true
+Stolen Property,Stolen Property,true
+Arson,Arson,true
+Prostitution,Prostitution,true
+Sex Offense,Sex Offense,true
+Rape,Sex Offense,true
+Homicide,Homicide,true
+"Human Trafficking (A), Commercial Sex Acts",Human Trafficking,true
+"Human Trafficking, Commercial Sex Acts",Human Trafficking,true
+"Human Trafficking (B), Involuntary Servitude",Human Trafficking,true
+Gambling,Other Crime,true
+Uncategorized,Uncategorized,false

@@ -1,0 +1,14 @@
+seeds:
+  - name: sf_category_map
+    description: Maps each SF category label to a shared category. is_crime is our judgment, not SF's.
+    columns:
+      - name: source_category
+        data_tests: [unique, not_null]
+  - name: sf_code_overrides
+    description: Offense codes whose SF category is missing or misleading. Wins over sf_category_map.
+    config:
+      column_types:
+        incident_code: varchar
+    columns:
+      - name: incident_code
+        data_tests: [unique, not_null]

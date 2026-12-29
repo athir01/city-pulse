@@ -1,0 +1,9 @@
+incident_code,category,is_crime,reason
+64085,Non-Criminal,false,"Investigative Detention, filed under Other Miscellaneous"
+71011,Lost Property,false,"License Plate Found, filed under Other Offenses"
+71012,Lost Property,false,"License Plate Recovered, filed under Other Offenses"
+65021,Traffic Violation,true,"Stunt Driving, no source category"
+65022,Traffic Violation,true,"Reckless Motorcycle Takeover, no source category"
+06235,Larceny Theft,true,"Catalytic Converter Theft, no source category"
+06366,Larceny Theft,true,"Organized Retail Theft, no source category"
+06377,Larceny Theft,true,"Boat Theft, no source category"
